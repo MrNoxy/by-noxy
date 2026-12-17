@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#fff3df"><meta name="apple-mobile-web-app-capable" content="yes">
+<title>Purrfect Blocks · By Noxy</title><link rel="icon" href="chef.png"><link rel="apple-touch-icon" href="chef.png"><link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="style.css"></head>
+<body class="at-home">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="heart" viewBox="0 0 32 30"><path d="M16 27C12 24 2 17 2 10C2 1 11 0 16 7C21 0 30 1 30 10C30 17 20 24 16 27Z"/><path stroke="white" opacity=".8" d="M7 10q0-3 3-3" fill="none"/></symbol>
+<symbol id="star" viewBox="0 0 32 32"><path d="M13.5 4Q16 -1 18.5 4L22 11l7 1q4 1 1 4l-5.8 5.3L25.5 28q.5 4 -3.1 2L16 26.5 9.5 30Q6 32 6.5 28l1.3-6.7L2 16q-3-3 1-4l7-1Z"/><path d="M15.5 7L13 12" stroke="white"/></symbol>
+<symbol id="crown" viewBox="0 0 32 32"><path d="M5 23L2 8l8 6 6-10 6 10 8-6-3 15Z"/><rect x="5" y="23" width="22" height="5" rx="2"/><circle cx="16" cy="17" r="2" fill="#ff9d9f" stroke="none"/></symbol>
+<symbol id="paw" viewBox="0 0 32 32"><ellipse cx="5" cy="13" rx="3.3" ry="4.3" transform="rotate(-25 5 13)"/><ellipse cx="12" cy="7" rx="3.3" ry="4.3"/><ellipse cx="21" cy="7" rx="3.3" ry="4.3"/><ellipse cx="28" cy="13" rx="3.3" ry="4.3" transform="rotate(25 28 13)"/><path d="M6 23Q16 6 26 23Q30 32 19 29Q16 28 13 29Q2 32 6 23"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path d="M16 9q3 3 0 6M19 6q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3Z" fill="currentColor"/><path d="m17 10 5 5m0-5-5 5"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M9.6 3.5l.5-2h3.8l.5 2 2.4 1.3 2.1-.6 2 3.3-1.6 1.6v2.8l1.6 1.6-2 3.4-2.1-.6-2.4 1.3-.5 2.2h-3.8l-.5-2.2-2.4-1.3-2.1.6-2-3.4 1.6-1.6V9.1L3.1 7.5l2-3.3 2.1.6Z" transform="translate(-1.2 .3) scale(1.1)"/><circle cx="12" cy="12" r="3.2"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 4L3 10l6 6M4 10h10q7 0 7 6t-7 5" transform="translate(0 -1)"/></symbol>
+<symbol id="question" viewBox="0 0 24 24"><path d="M6.5 7.5C7 1 18 1 18 8c0 4-6 4-6 7" stroke-width="3"/><circle cx="12" cy="20" r=".9" fill="currentColor"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></symbol>
+<symbol id="glint" viewBox="0 0 40 48"><path d="M20 2Q23 19 37 24Q23 29 20 46Q17 29 3 24Q17 19 20 2Z" fill="#ffcd69" stroke="#dc9855" stroke-width="2.8" stroke-linejoin="round"/></symbol>
+<symbol id="berry" viewBox="0 0 60 65"><g stroke="#904831" stroke-width="3.4" stroke-linejoin="round"><path d="M29 61C19 61 3 38 6 25Q10 10 30 15Q52 10 54 26C55 40 40 61 29 61" fill="#ff9297"/><path d="M29 14Q23 4 14 9L20 16 10 22Q20 25 25 21L31 29 35 21Q45 24 49 19L39 15 43 7Q34 7 29 14" fill="#99cf98"/></g><path d="M16 30l1 3m12 4 1 3m11-10-1 3m-17 11 2 3m11-2-2 3" stroke="#ffedd0" stroke-width="4" stroke-linecap="round"/></symbol>
+<symbol id="homeicon" viewBox="0 0 24 24"><path d="M2 11L12 3 22 11M5 10v11h5v-6h4v6h5V10"/></symbol>
+<symbol id="cup" viewBox="0 0 32 32"><path d="M8 6H2q0 11 9 11M24 6h6q0 11-9 11M16 19v7M9 29q0-4 7-4t7 4Z" fill="#ffb24d"/><path fill="#ffcf56" d="M7 3h18q0 17-9 17T7 3Z"/><path stroke="#fff9cd" d="M11 7l1 5"/></symbol>
+<symbol id="player" viewBox="0 0 32 32"><path fill="#d2bbb0" d="M5 13 7 3l7 6h4l7-6 2 10q8 16-11 16T5 13Z"/><path d="M9 17h1m12 0h1m-9 3q2 2 4 0M3 19h3m20 0h3"/></symbol>
+</defs></svg>
+<div id="pattern" aria-hidden="true"></div><div class="awning"></div>
+<section id="home" aria-label="Main menu">
+ <div class="topbar"><span class="pill" id="high"><svg><use href="#crown"/></svg>Best <b id="homeBest">0</b></span>
+ <button class="pill" id="account"><svg><use href="#player"/></svg><span id="who">Sign in</span></button></div>
+ <div class="menuHero"><svg class="logo" viewBox="0 0 370 142" role="img" aria-label="Purrfect Blocks">
+ <defs><path id="title-arc" d="M19 90Q185 58 351 90"/></defs>
+ <g text-anchor="middle" stroke-linejoin="round" paint-order="stroke" font-size="84" font-weight="700" letter-spacing="-2">
+ <text fill="#713e2e" stroke="#713e2e" stroke-width="13" y="4" dy="4"><textPath href="#title-arc" startOffset="50%">Purrfect</textPath></text>
+ <text fill="#ff9eac" stroke="#713e2e" stroke-width="10"><textPath href="#title-arc" startOffset="50%">Purrfect</textPath></text>
+ <text fill="#ffabb6" stroke="#ffc7c8" stroke-width="2"><textPath href="#title-arc" startOffset="50%">Purrfect</textPath></text>
+ <text x="188" y="128" font-size="39" fill="#714331" letter-spacing="7">BLOCKS</text></g>
+ <g fill="#ff91a4" stroke="#8c4838" stroke-width="2.8"><use href="#heart" x="48" y="98" width="29" height="29" transform="rotate(-13 63 113)"/><use href="#heart" x="293" y="98" width="29" height="29" transform="rotate(13 307 113)"/></g></svg>
+ <img class="baker" src="chef.png" alt="Chef Pusheen" draggable="false"></div>
+ <div class="menuActions">
+ <button class="launch" id="play"><svg viewBox="0 0 30 30"><path d="M6 5Q6 1 10 3L26 13Q29 15 26 17L10 27Q6 29 6 25Z"/></svg><span id="playText">Play</span></button>
+ <button class="launch" id="ranks"><svg><use href="#cup"/></svg>Leaderboard</button>
+ <div id="shortcuts">
+ <button id="menuHelp" aria-label="How to play" title="How to play"><svg><use href="#question"/></svg></button>
+ <button id="menuCats" aria-label="Cat collection" title="Cat collection"><svg class="beans"><use href="#paw"/></svg></button>
+ <button id="menuSettings" aria-label="Settings" title="Settings"><svg><use href="#gear"/></svg></button>
+ </div>
+ </div></section>
+<main hidden>
+ <section class="sidebar">
+ <div class="brand">
+ <svg class="logo" viewBox="0 0 370 142" role="img" aria-label="Purrfect Blocks">
+ <defs><path id="arc" d="M19 90Q185 58 351 90"/></defs>
+ <g text-anchor="middle" stroke-linejoin="round" paint-order="stroke" font-size="84" font-weight="700" letter-spacing="-2">
+ <text fill="#713e2e" stroke="#713e2e" stroke-width="13" y="4" dy="4"><textPath href="#arc" startOffset="50%">Purrfect</textPath></text>
+ <text fill="#ff9eac" stroke="#713e2e" stroke-width="10"><textPath href="#arc" startOffset="50%">Purrfect</textPath></text>
+ <text fill="#ffabb6" stroke="#ffc7c8" stroke-width="2"><textPath href="#arc" startOffset="50%">Purrfect</textPath></text>
+ <text x="188" y="128" font-size="39" fill="#714331" letter-spacing="7">BLOCKS</text></g>
+ <g fill="#ff91a4" stroke="#8c4838" stroke-width="2.8"><use href="#heart" x="48" y="98" width="29" height="29" transform="rotate(-13 63 113)"/><use href="#heart" x="293" y="98" width="29" height="29" transform="rotate(13 307 113)"/></g></svg>
+ <img class="chef" src="chef.png" draggable="false" alt="Pusheen with strawberry pancakes">
+ </div>
+ <div class="stats">
+ <div class="scoreline">
+ <div><span><svg><use href="#star"/></svg>Score</span><strong id="score">0</strong></div>
+ <div><span><svg><use href="#crown"/></svg>Best</span><strong id="best">0</strong></div>
+ </div>
+ <div class="power" title="Clear 5 lines to get double points for 3 moves"><span id="powerLabel">Purr Power</span><div id="hearts"></div></div>
+ </div>
+ <nav><button id="toMenu" title="Main menu" aria-label="Main menu"><svg><use href="#homeicon"/></svg></button>
+ <button id="back" title="Undo move" aria-label="Undo move"><svg><use href="#undo"/></svg></button>
+ <button id="audio" title="Sound" aria-label="Sound"><svg><use href="#sound"/></svg></button>
+ <button id="help" title="How to play" aria-label="How to play"><svg><use href="#question"/></svg></button>
+ <button id="settings" title="Settings" aria-label="Settings"><svg><use href="#gear"/></svg></button>
+ </nav>
+ </section>
+ <section class="play">
+ <div class="frame"><div id="board" tabindex="0" role="application" aria-label="8 by 8 board. Pick a piece with keys 1 to 3, move with arrows, Enter to place.">
+ <div id="grid"></div><div id="pieces"></div><div id="preview"></div><div id="fx"></div>
+ </div><span id="combo" hidden></span></div>
+ <div id="tray"></div>
+ <div id="guide" aria-live="polite">Drag a piece or tap to place</div>
+ </section>
+</main>
+<div id="floating" hidden></div><dialog id="modal"><div id="content"></div><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></dialog>
+<script src="logic.js"></script><script src="art.js"></script><script src="cloud.js"></script><script src="config.js"></script><script src="game.js"></script><script src="menu.js"></script></body></html>

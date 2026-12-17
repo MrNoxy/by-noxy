@@ -1,0 +1,24 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "purrfectV2": {
+      "scores": {
+        ".indexOn": ["score"],
+        ".read": "auth != null && query.orderByChild == 'score' && query.limitToLast != null && query.limitToLast <= 50",
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['score', 'name'])",
+          "score": {
+            ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 1000000000 && newData.val() % 10 == 0 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "name": {
+            ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{3,16}$/)"
+          },
+          "$other": { ".validate": false }
+        }
+      }
+    }
+  }
+}
