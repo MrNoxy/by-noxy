@@ -14,12 +14,12 @@ const css = load('style.css')
 const html = load('index.html')
   .toString()
   .replace(/<link[^>]+(?:icon|manifest)[^>]*>/g, '')
-  .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + css + '</style>')
+  .replace('<link rel="stylesheet" href="style.css?v=22">', () => '<style>' + css + '</style>')
   .replaceAll('chef.png', () => asUri('chef.png', 'image/png'))
   .replace(/<script src="(?:cloud|config)\.js"><\/script>/g, '')
   .replace(
     /<script src="([^"]+)"><\/script>/g,
-    (_, name) => '<script>' + load(name).toString() + '</script>',
+    (_, name) => '<script>' + load(name.split('?')[0]).toString() + '</script>',
   )
   .replace('</body>', () => '<template id="font-license">' + load('OFL.txt') + '</template></body>');
 fs.writeFileSync(dest + 'Purrfect-Blocks.html', html);

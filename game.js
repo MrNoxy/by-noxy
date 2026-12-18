@@ -18,7 +18,8 @@ function write(key, v) {
 }
 let pref = {
   sound: true,
-  music: false,
+  music: true,
+  muted: false,
   volume: 0.55,
   vibrate: true,
   motion: true,
@@ -26,6 +27,12 @@ let pref = {
   lift: 24,
   ...read('settings'),
 };
+// Versions through 2.1 wrote music:false even without visiting Settings.
+// Adopt the new default once on upgrades, respecting fully silent profiles.
+if (!pref.musicV22) {
+  pref.music = pref.music || pref.sound;
+  pref.musicV22 = true;
+}
 let profileKey = 'guest',
   inGame = false,
   game,
@@ -83,17 +90,27 @@ function animate(el, frames, duration = 260, delay = 0) {
     });
 }
 function initAudio() {
-  if (!pref.sound && !pref.music) return;
+  if (pref.muted || (!pref.sound && !pref.music)) {
+    audio?.suspend().catch(() => {});
+    return;
+  }
   try {
     audio ??= new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume().catch(() => {});
+    if (['suspended', 'interrupted'].includes(audio.state)) audio.resume().catch(() => {});
     if (pref.music && !loop) {
       const tune = [
-        72, 76, 79, 0, 81, 79, 76, 0, 74, 77, 81, 0, 79, 0, 76, 0, 72, 76, 79, 84, 83, 79, 76, 0, 74,
-        72, 69, 67, 72, 0, 0, 0,
+        72, 76, 79, 0, 81, 79, 76, 0, 74, 77, 81, 0, 79, 0, 76, 0, 72, 76, 79, 84, 83, 79, 76, 0,
+        74, 72, 69, 67, 72, 0, 0, 0,
       ];
       loop = setInterval(() => {
-        if (!pref.music || document.hidden || (inGame && game.over)) return;
+        if (
+          pref.muted ||
+          !pref.music ||
+          audio.state !== 'running' ||
+          document.hidden ||
+          (inGame && game.over)
+        )
+          return;
         const i = beat++ % 32;
         if (i % 4 === 0) tone([48, 45, 50, 43, 48, 45, 41, 43][i / 4], 0, 1.3, 0.085, 'triangle');
         if (tune[i]) tone(tune[i], 0, 0.56, 0.052, 'sine');
@@ -102,7 +119,7 @@ function initAudio() {
   } catch {}
 }
 function tone(note, delay, length, gain, wave = 'sine', bend = 0) {
-  if (!audio) return;
+  if (!audio || pref.muted || !pref.volume) return;
   const t = audio.currentTime + delay,
     f = 440 * 2 ** ((note - 69) / 12),
     osc = audio.createOscillator(),
@@ -211,7 +228,11 @@ function drawTray() {
         u = Math.min(9.7 / s.h, 14 / s.w, 4.7);
       const art = sprite(at(p.id, 0, 0), p.skin, 0).replace(
         '<svg ',
-        '<svg style="width:calc(' + s.w * u + ' * var(--u));height:calc(' + s.h * u + ' * var(--u))" ',
+        '<svg style="width:calc(' +
+          s.w * u +
+          ' * var(--u));height:calc(' +
+          s.h * u +
+          ' * var(--u))" ',
       );
       return (
         '<button class="slot' +
@@ -254,8 +275,10 @@ function stats() {
   $('hearts').setAttribute('aria-label', game.power + ' of 5');
   $('combo').hidden = game.combo < 2;
   $('combo').textContent = 'Combo ×' + game.combo;
-  $('audio').innerHTML = icon(pref.sound ? 'sound' : 'mute');
-  $('audio').setAttribute('aria-pressed', String(pref.sound));
+  const audible = !pref.muted && (pref.sound || pref.music);
+  $('audio').innerHTML = icon(audible ? 'sound' : 'mute');
+  $('audio').setAttribute('aria-pressed', String(audible));
+  $('audio').title = audible ? 'Mute audio' : 'Enable audio';
   $('back').disabled = !undo || busy;
 }
 function resetPointer() {
@@ -370,8 +393,9 @@ function burst(out) {
   if (tier === 1) {
     label.style.fontSize = 'calc(2.9 * var(--u))';
     label.style.top =
-      (cut[0] >> 3 === cut[1] >> 3 ? Math.min(87, Math.max(14, ((cut[0] >> 3) + 0.5) * 12.5)) : 47) +
-      '%';
+      (cut[0] >> 3 === cut[1] >> 3
+        ? Math.min(87, Math.max(14, ((cut[0] >> 3) + 0.5) * 12.5))
+        : 47) + '%';
   }
   if (tier >= 3) label.style.color = '#ffe2f2';
   show(
@@ -586,7 +610,11 @@ function showHeld(px, py) {
   float.style.height = pos.height + 'px';
   float.style.transform = 'translate3d(' + pos.left + 'px,' + pos.top + 'px,0)';
   float.style.opacity = ghost?.valid ? '.78' : ghost ? '.52' : '.93';
-  const hint = ghost?.valid ? 'Release to place' : ghost ? 'Find an open spot' : 'Drag onto the board';
+  const hint = ghost?.valid
+    ? 'Release to place'
+    : ghost
+      ? 'Find an open spot'
+      : 'Drag onto the board';
   if ($('guide').textContent !== hint) say(hint);
 }
 tray.onpointermove = (e) => {
@@ -740,11 +768,15 @@ function goBack() {
 }
 $('back').onclick = goBack;
 $('audio').onclick = () => {
-  pref.sound = !pref.sound;
+  if (!pref.sound && !pref.music) {
+    pref.sound = pref.music = true;
+    pref.muted = false;
+  } else pref.muted = !pref.muted;
   stats();
   save();
-  if (pref.sound) sound('click');
-  say(pref.sound ? 'Sound effects on' : 'Sound effects off');
+  initAudio();
+  if (!pref.muted) sound('click');
+  say(pref.muted ? 'Audio muted' : 'Audio on');
 };
 $('help').onclick = () => {
   if (busy) return;
@@ -818,6 +850,7 @@ function settings() {
   for (const k of opts)
     $('opt' + k).onchange = (e) => {
       pref[k] = e.target.checked;
+      if ((k === 'music' || k === 'sound') && pref[k]) pref.muted = false;
       save();
       stats();
       initAudio();
@@ -906,6 +939,15 @@ document.addEventListener('visibilitychange', () => {
     resetPointer();
   } else if (audio) initAudio();
 });
-window.addEventListener('pointerdown', initAudio, { once: true });
+// A real activation is required by some mobile browsers. Retry on return
+// from an interruption and support a music-only profile on touch devices.
+for (const event of ['pointerdown', 'touchend', 'click', 'keydown'])
+  window.addEventListener(
+    event,
+    () => {
+      if (!audio || audio.state !== 'running') initAudio();
+    },
+    { capture: true, passive: true },
+  );
 decorate();
 render();

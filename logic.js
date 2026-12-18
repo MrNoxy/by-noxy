@@ -70,6 +70,7 @@ function at(id, x, y) {
 }
 for (const s of SHAPES) {
   s.moves = [];
+  s.perimeter = 2 * (s.w + s.h);
   for (let y = 0; y <= 8 - s.h; y++)
     for (let x = 0; x <= 8 - s.w; x++) {
       const cells = at(s.id, x, y),
@@ -139,60 +140,103 @@ function chooseWeight(arr) {
   for (const c of arr) if ((r -= c.weight) < 0) return c;
   return arr.at(-1);
 }
+// Look for visible gaps and several usable first moves. Also simulate an order
+// through the whole tray so that a suggested combination has a legal solution.
+function inspectFits(mask, s) {
+  let best = -1,
+    winner,
+    count = 0,
+    clears = 0,
+    options = 0;
+  for (const m of s.moves) {
+    if (m.mask & mask) continue;
+    options++;
+    const out = resolve(mask, m);
+    if (out.count) clears++;
+    count = Math.max(count, out.count);
+    // Edges act as neighbors. Favor filling a pocket over jutting into open space.
+    const empty = m.rim - countBits(mask & m.neighbors);
+    const fit = 1 - empty / s.perimeter;
+    const value = 5 * out.count + 3 * fit + Math.random() * 0.58;
+    if (value > best) {
+      best = value;
+      winner = { m, out, fit };
+    }
+  }
+  return winner && { ...winner, count, clears, options };
+}
 function deal(g, theme = -1) {
   const start = boardMask(g),
     rescue = g.rescue > 0,
-    opening = (g.deals || 0) < 4;
+    opening = (g.deals || 0) < 5;
   const history = g.recent || [],
     colors = shuffle(range(skins.length)),
     route = [],
     tray = [];
-  let mask = start;
+  const visible = new Map(SHAPES.map((s) => [s.id, inspectFits(start, s)]));
+  const openSquares = visible.get('square-2')?.options ?? 0;
+  const tight = openSquares <= 3 || countBits(start) >= 34;
+  const leanIn = rescue || tight || opening || g.miss >= 2 || (g.combo && g.miss);
+  const favorClear = Math.random() < (rescue ? 1 : leanIn ? 0.94 : 0.76);
+  let mask = start,
+    offered = 0;
   for (let slot = 0; slot < 3; slot++) {
-    const tight = countBits(mask) >= 37 || legal(mask, 'square-2').length <= 3;
-    const assist = Math.random() < (rescue ? 0.96 : tight ? 0.86 : opening ? 0.8 : 0.33);
     const candidates = [];
     for (const s of SHAPES) {
-      const moves = legal(mask, s.id);
-      if (!moves.length) continue;
       const id = s.id,
-        f = family(id);
-      let winner = null,
-        quality = -Infinity;
-      for (const m of moves) {
-        const out = resolve(mask, m);
-        const fit = assist ? countBits(m.neighbors & mask) / Math.max(1, m.rim) : 0;
-        const value = (assist ? out.count * 4 + fit * 2 : out.count * 0.32) + Math.random();
-        if (value > quality) {
-          quality = value;
-          winner = { m, out, fit };
-        }
-      }
+        f = family(id),
+        now = visible.get(id);
+      const plan = mask === start ? now : inspectFits(mask, s);
+      if (!plan) continue;
       let weight = large(id)
         ? id === 'square-3'
-          ? 1.65
-          : 1.37
+          ? 3.25
+          : 2.45
         : id === 'single'
-          ? 0.48
+          ? 0.26
           : id === 'square-2'
-            ? 1.5
-            : 1;
-      if (history.slice(-3).includes(id)) weight *= 0.14;
-      else if (history.includes(id)) weight *= 0.52;
-      const same = history.filter((h) => family(h) === f).length;
-      weight /= 1 + 0.17 * same;
-      if (tray.some((p) => family(p.id) === f)) weight *= 0.27;
-      if (large(id) && tray.some((p) => large(p.id))) weight *= 0.32;
-      if (assist) {
-        weight *= 1 + winner.fit * 0.7 + Math.min(winner.out.count, 3) * (rescue ? 8 : tight ? 5 : 2.7);
-        if ((rescue || tight) && s.cells.length <= 3) weight *= 1.35;
-        if ((rescue || opening) && !legal(start, id).length) weight *= 0.16;
+            ? 1.7
+            : f === 'bar'
+              ? 1.18
+              : 1;
+      if (history.slice(-3).includes(id)) weight *= 0.055;
+      else if (history.includes(id)) weight *= 0.46;
+      weight /= 1 + 0.21 * history.filter((h) => family(h) === f).length;
+      if (tray.some((p) => family(p.id) === f)) weight *= 0.22;
+      if (large(id) && tray.some((p) => large(p.id))) weight *= 0.24;
+      // Preserve alternate orders. A hard-to-place cat is welcome when
+      // it actually clears a line. Otherwise prefer several landing spots.
+      if (now) {
+        if (now.count) weight *= (offered ? 1.85 : 3.2) + 0.55 * Math.min(now.clears, 4);
+        else weight *= [0, 0.16, 0.53, 0.85][now.options] ?? 1;
+        weight *= 1 + 1.1 * now.fit;
       }
-      candidates.push({ id, weight, ...winner });
+      weight *= 1 + 1.6 * plan.fit;
+      if (plan.count) weight *= 2.7 + 4.5 * (plan.count - 1);
+      if (plan.out.board === 0n) weight *= 2.5;
+      if ((rescue || tight) && s.cells.length <= 3) weight *= 1.45;
+      candidates.push({ id, weight, now, ...plan });
     }
-    const unique = candidates.filter((c) => !tray.some((p) => p.id === c.id));
-    const choice = chooseWeight(unique.length ? unique : candidates);
+    const prefer = (pool, predicate) => {
+      const subset = pool.filter(predicate);
+      return subset.length ? subset : pool;
+    };
+    let pool = prefer(candidates, (c) => !tray.some((p) => p.id === c.id));
+    pool = prefer(pool, (c) => c.now);
+    if (slot === 2 && family(tray[0].id) === family(tray[1].id))
+      pool = prefer(pool, (c) => family(c.id) !== family(tray[0].id));
+    // Vary which easy opportunity appears. Avoid repeating a rare exact
+    // answer on consecutive trays when the board is still comfortable.
+    if (!slot && favorClear) {
+      pool = prefer(pool, (c) => c.count && (rescue || tight || !history.slice(-3).includes(c.id)));
+    } else if (!start && slot === 2) {
+      pool = prefer(pool, (c) => c.count && !history.slice(-3).includes(c.id));
+    } else if (slot && Math.random() < (leanIn ? 0.61 : 0.37)) {
+      pool = prefer(pool, (c) => c.count && !history.slice(-3).includes(c.id));
+    }
+    const choice = chooseWeight(pool);
     if (!choice) throw Error('No empty cell on a resolved board');
+    if (choice.now?.count) offered++;
     mask = choice.out.board;
     const piece = { id: choice.id, skin: theme >= 0 ? theme : colors[slot] };
     tray.push(piece);
