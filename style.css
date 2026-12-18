@@ -1127,3 +1127,1027 @@ body.at-home:before,
   stroke-width: 2.4;
   transform: rotate(11deg);
 }
+
+/* Winter bakery */
+#snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+#snow i {
+  position: absolute;
+  top: -15px;
+  background: white;
+  box-shadow: 0 0 6px white;
+  width: 7px;
+  height: 7px;
+  border-radius: 100%;
+}
+#snow i:nth-child(odd) {
+  width: 4px;
+  height: 4px;
+}
+@keyframes snowfall {
+  to {
+    transform: translate(24px, 105dvh) rotate(180deg);
+  }
+}
+@keyframes glow {
+  50% {
+    filter: drop-shadow(0 0 6px #fff181);
+    opacity: 0.73;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .christmas.anim #snow i {
+    animation: snowfall linear infinite;
+  }
+  .anim .lit {
+    animation: glow 2.4s ease-in-out infinite;
+  }
+  .anim .model svg {
+    animation: breathe 3s ease-in-out infinite;
+  }
+}
+#home .menuHero {
+  gap: 0.7dvh;
+}
+#home .menuHero .logo {
+  width: min(48dvh, 75vw, 590px);
+}
+#home .baker {
+  width: min(44dvh, 82vw, 544px);
+  margin-bottom: 0;
+}
+.menuActions {
+  width: min(46dvh, 84vw, 466px);
+  gap: 1.75dvh;
+}
+#play {
+  min-height: 8.3dvh;
+  font-size: clamp(23px, 3.8dvh, 46px);
+}
+#event {
+  min-height: 8.2dvh;
+  position: relative;
+  line-height: 1;
+  color: #fff8df;
+  background: #37846c;
+  border-color: #563e2d;
+  font-size: clamp(19px, 2.95dvh, 34px);
+  padding: 0.26em 0.4em 0.33em;
+  box-shadow:
+    inset 0 -0.5dvh #21614e,
+    inset 0 0.4dvh #77b894,
+    0 0.48dvh #673c28,
+    0 1dvh #9f503630;
+}
+#event svg {
+  height: 1.66em;
+  width: 1.66em;
+  transform: rotate(-8deg);
+}
+#seasonInfo {
+  display: block;
+  color: #ffefb9;
+  font-size: clamp(12px, 1.66dvh, 18px);
+  margin-top: 0.25em;
+}
+#giftDot {
+  position: absolute;
+  right: 4%;
+  top: 1%;
+  width: 17px;
+  height: 17px;
+  border-radius: 100%;
+  background: #ff6176;
+  border: 3px solid #fff4cb;
+}
+.stores {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.stores button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.32em;
+  min-height: max(42px, 6.1dvh);
+  font-size: clamp(14px, 2.25dvh, 24px);
+  background: #fffaf0;
+  border: var(--rim) solid #84462e;
+  border-radius: 40px;
+  box-shadow:
+    inset 0 -4px #ffddc3,
+    0 3px #84462e,
+    0 7px #9f503630;
+  padding: 4px;
+}
+.stores svg {
+  width: 1.35em;
+  height: 1.35em;
+  fill: #ff95ad;
+  flex: none;
+}
+#shortcuts .cup {
+  width: 61%;
+  height: 61%;
+  fill: #ffcd63;
+}
+#shortcuts {
+  gap: 1.6dvh;
+}
+#shortcuts button {
+  width: clamp(41px, 5.9dvh, 65px);
+}
+#treat {
+  position: fixed;
+  z-index: 5;
+  pointer-events: none;
+  top: calc(var(--safe-t) + 0.5dvh);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 2px solid #723e32;
+  border-radius: 42px;
+  padding: 4px 13px;
+  background: #fff2ba;
+  font-size: clamp(14px, 1.9dvh, 20px);
+  box-shadow: 0 3px #7f433733;
+}
+#treat svg,
+.shelf svg,
+.detail p svg {
+  width: 24px;
+  height: 24px;
+}
+@media (orientation: portrait) {
+  #home {
+    padding-top: max(12dvh, calc(var(--safe-t) + 60px));
+    padding-bottom: max(2dvh, calc(var(--safe-b) + 7px));
+  }
+  #home .menuHero .logo {
+    width: min(42dvh, 76vw);
+  }
+  #home .baker {
+    width: min(42dvh, 86vw);
+  }
+  #home .menuActions {
+    gap: clamp(11px, 1.9dvh, 22px);
+  }
+}
+@media (max-height: 680px) and (orientation: portrait) {
+  #home .baker {
+    width: 35dvh;
+  }
+  #home .menuHero .logo {
+    width: 39dvh;
+  }
+  #home .menuActions {
+    width: min(52dvh, 90vw);
+    gap: 10px;
+  }
+  #event {
+    font-size: 17px;
+  }
+  #play {
+    font-size: 22px;
+  }
+  #shortcuts button {
+    width: 36px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  #home .baker {
+    width: min(30vw, 50dvh);
+  }
+  #home .menuHero .logo {
+    width: 34vw;
+  }
+  #home .menuActions {
+    width: min(45vw, 78dvh);
+    gap: 2.6dvh;
+  }
+  #home #shortcuts button {
+    width: 10dvh;
+  }
+  #home #play {
+    min-height: 12dvh;
+    font-size: 5.7dvh;
+  }
+  #event {
+    font-size: 4.7dvh;
+  }
+  #home .stores button {
+    min-height: 10dvh;
+    font-size: min(2.4vw, 4dvh);
+  }
+  #home #seasonInfo {
+    font-size: 3.1dvh;
+  }
+}
+dialog.boutique {
+  width: min(95vw, 518px);
+  padding: 18px;
+  border: 3px solid #78422f;
+  background: #fff8ea;
+  max-height: min(93dvh, calc(100dvh - var(--safe-t) - var(--safe-b) - 16px));
+  scrollbar-width: thin;
+}
+.boutique h2 {
+  margin: 0 44px 15px 3px;
+  font-size: 28px;
+  line-height: 1.3;
+}
+.boutique #close {
+  right: 15px;
+  top: 14px;
+}
+.shelf,
+.mix,
+.invite {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.shelf > div {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  background: #f6e5d0;
+  border-radius: 18px;
+}
+.shelf button,
+.mix button,
+.invite button,
+.backLink {
+  padding: 9px 12px;
+  font-size: 16px;
+  border-radius: 16px;
+}
+.shelf button[aria-pressed='true'],
+.invite button {
+  background: #27725b;
+  color: white;
+  box-shadow: 0 2px #194e40;
+}
+.shelf span,
+.mix button,
+.backLink {
+  border-radius: 24px;
+  background: #ffdea0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  color: #6b3927;
+}
+.invite {
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: #ffdfdc;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.22;
+}
+.invite button {
+  white-space: nowrap;
+  flex: none;
+}
+.notice:not(:empty) {
+  text-align: center;
+  background: #cceddb;
+  border-radius: 12px;
+  padding: 9px;
+  margin: 9px 0;
+}
+.scene {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 2px solid #533c39;
+  border-radius: 21px;
+  background: linear-gradient(#2c466c, #4785a1 70%, #80d4dd);
+  line-height: 0;
+}
+.scene > svg {
+  width: 100%;
+  display: block;
+}
+.scene img {
+  position: absolute;
+  bottom: 2%;
+  right: -2%;
+  width: 49%;
+  filter: drop-shadow(0 4px #533c3926);
+}
+.scene b {
+  position: absolute;
+  right: 4%;
+  top: 8%;
+  background: #fff5d5;
+  border: 2px solid #543526;
+  border-radius: 24px;
+  font-size: clamp(13px, 3.8vw, 19px);
+  padding: 5px 10px;
+  line-height: 1.05;
+  font-weight: 600;
+}
+.treeTalk {
+  text-align: center;
+  margin: 14px 0;
+}
+.treeTalk strong {
+  font-size: clamp(18px, 4.9vw, 22px);
+  color: #236f58;
+}
+.treeTalk p,
+.tip,
+.dates,
+.detail p {
+  font-size: 16px;
+  line-height: 1.3;
+  text-align: center;
+  margin: 6px auto 12px;
+}
+.dates {
+  font-size: 14px;
+  margin: 14px auto 0;
+  color: #865741;
+}
+.cats {
+  display: grid;
+  gap: 9px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.cats.gifts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.skinCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #fff0d9;
+  border: 2px solid #e8ba94;
+  border-radius: 18px;
+  padding: 10px 4px;
+  box-shadow: 0 3px #eec29c;
+  gap: 5px;
+  line-height: 1;
+}
+.skinCard.wearing {
+  background: #dcf4dc;
+  border-color: #509e75;
+  box-shadow: 0 3px #509e75;
+}
+.skinCard > svg {
+  width: 90%;
+  max-width: 112px;
+  filter: drop-shadow(0 3px #e3a57860);
+}
+.skinCard strong {
+  font-size: clamp(14px, 3.5vw, 17px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2em;
+  line-height: 1;
+}
+.skinCard span,
+.detail p {
+  display: flex;
+  gap: 3px;
+  align-items: center;
+  justify-content: center;
+}
+.skinCard span {
+  font-size: 14px;
+  color: #785132;
+  background: #fff9ed;
+  border-radius: 20px;
+  padding: 4px 7px;
+}
+.skinCard span svg {
+  width: 18px;
+  height: 18px;
+}
+.mix {
+  margin: 10px auto 14px;
+}
+.mix button:disabled {
+  background: #d6ecdf;
+  color: #196348;
+}
+.detail {
+  text-align: center;
+}
+.detail .backLink {
+  float: left;
+}
+.detail h3 {
+  margin: 18px 0 12px;
+  text-align: center;
+  padding: 0 66px;
+  font-size: 24px;
+  line-height: 1.18;
+}
+.model {
+  clear: both;
+  border-radius: 23px;
+  background:
+    radial-gradient(#ffe49e 2px, transparent 2.5px) 0 0 / 22px 22px,
+    #ffedd9;
+  padding: 16px 0;
+}
+.model svg {
+  width: min(57%, 26dvh);
+  filter: drop-shadow(0 5px #ad704435);
+}
+.shapes {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 10px;
+  margin-top: 12px;
+}
+.shapes svg {
+  width: 21%;
+  height: min(64px, 9dvh);
+}
+.detail .action {
+  margin: 3px 0 6px;
+}
+@media (max-width: 440px) {
+  dialog.boutique {
+    padding: 14px;
+  }
+  .shelf button,
+  .mix button,
+  .invite button {
+    padding: 9px 8px;
+    font-size: 14px;
+  }
+  .shelf span {
+    padding: 5px 7px;
+    font-size: 15px;
+  }
+  .gifts .skinCard strong {
+    font-size: 14px;
+  }
+  .skinCard span {
+    font-size: 13px;
+    padding: 4px;
+  }
+  .skinCard {
+    border-radius: 14px;
+  }
+  .cats {
+    gap: 7px;
+  }
+  .treeTalk p,
+  .tip,
+  .invite,
+  .dates {
+    font-size: 14px;
+  }
+}
+@media (max-width: 360px) {
+  .cats.gifts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .shelf {
+    flex-wrap: wrap;
+  }
+  .cats:not(.gifts) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.christmas {
+  --stripes: repeating-linear-gradient(
+    90deg,
+    #ed777a 0 var(--w),
+    #fffaf0 var(--w) calc(2 * var(--w)),
+    #7fc5a6 calc(2 * var(--w)) calc(3 * var(--w)),
+    #fffaf0 calc(3 * var(--w)) calc(4 * var(--w))
+  );
+}
+#treat.awarded {
+  background: #fff8df;
+  border-color: #805035;
+  box-shadow:
+    0 3px #d4944f,
+    0 6px 12px #73413029;
+}
+#treat.awarded svg {
+  width: 52px;
+  height: 26px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .anim #treat.awarded svg {
+    animation: unbox 0.54s ease-out;
+  }
+}
+@keyframes unbox {
+  0% {
+    transform: scale(0.3) rotate(-22deg);
+  }
+  60% {
+    transform: scale(1.22) rotate(7deg);
+  }
+}
+:fullscreen {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+}
+.shelf span {
+  max-width: 45%;
+  overflow-wrap: anywhere;
+}
+
+/* A fixed shop shell. Only the shelf contents scroll, even in landscape. */
+dialog.boutique {
+  --pad: clamp(12px, 4vw, 25px);
+  --paper: #fff7e8;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  overflow: hidden;
+  background:
+    radial-gradient(#edba8352 1.6px, transparent 1.8px) center/30px 30px,
+    var(--paper);
+}
+.boutique #content {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--safe-t) var(--safe-r) var(--safe-b) var(--safe-l);
+}
+.boutique #content::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(118px + var(--safe-t));
+  z-index: -1;
+  background: #fff8ea;
+  border-bottom: 2px solid #efccab;
+  box-shadow: 0 3px #a95f4020;
+}
+.boutique h2 {
+  line-height: 1;
+  font-size: clamp(24px, 6.8vw, 31px);
+  height: 62px;
+  flex: none;
+  margin: 0 auto;
+  width: min(100%, 1040px);
+  padding: 0 calc(var(--pad) + 52px) 0 var(--pad);
+  display: flex;
+  align-items: center;
+}
+.boutique #close {
+  right: calc(
+    var(--safe-r) + max(var(--pad), (100% - var(--safe-l) - var(--safe-r) - 1040px)/2 + var(--pad))
+  );
+  top: calc(10px + var(--safe-t));
+  width: 39px;
+}
+#storeBody {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.shelf {
+  margin: 0 auto;
+  height: 58px;
+  flex: none;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  width: min(100%, 1040px);
+  padding: 0 var(--pad);
+}
+.shelf > div {
+  flex: 1;
+  max-width: 520px;
+  gap: 3px;
+  border-radius: 25px;
+  padding: 4px;
+}
+.shelf button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex: auto;
+  border-radius: 20px;
+  line-height: 1;
+  height: 37px;
+}
+.shelf button svg {
+  fill: currentColor;
+  width: 19px;
+  height: 19px;
+}
+.shelf span {
+  margin-top: 3px;
+  padding: 6px 12px;
+  max-width: 41%;
+  background: #ffe5a0;
+  border: 2px solid #e8ab5b;
+  box-shadow: 0 2px #cf8842;
+  line-height: 1.15;
+  font-size: clamp(14px, 3vw, 19px);
+  font-variant-numeric: tabular-nums;
+}
+#storeScroll {
+  overscroll-behavior: contain;
+  overflow: auto;
+  min-height: 0;
+  flex: 1;
+  scrollbar-width: thin;
+}
+.counter {
+  max-width: 1040px;
+  margin: auto;
+  padding: clamp(14px, 3dvh, 28px) var(--pad) 28px;
+}
+.invite,
+.notice,
+.detail {
+  max-width: 580px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.invite {
+  padding: 7px 10px 8px 14px;
+}
+.mix {
+  margin: 0 auto 15px;
+  font-size: 17px;
+}
+.mix button,
+.mixFooter button,
+.invite button {
+  min-height: 36px;
+  border-radius: 22px;
+  padding: 8px 15px;
+}
+.mix button + button {
+  margin-left: 7px;
+}
+.mix button,
+.mixFooter button {
+  box-shadow: 0 2px #d9924b;
+}
+.mixFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #fff9ed;
+  border-top: 2px solid #f1c79f;
+  padding: 12px var(--pad) 15px;
+  flex: none;
+}
+.mixFooter button {
+  background: #ffdfaa;
+  min-height: 42px;
+}
+.mixFooter [data-do='mix'],
+.mix button[data-do='edit'] {
+  background: #28745c;
+  color: #fff;
+  box-shadow: 0 3px #154c40;
+}
+.mixFooter [data-do='mix'] {
+  flex: 1;
+  max-width: 320px;
+}
+.mixFooter button:disabled {
+  opacity: 0.52;
+}
+.skinCard {
+  position: relative;
+  min-width: 0;
+  gap: 7px;
+  padding: clamp(9px, 1.8dvh, 18px) 3px;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--flavor) 35%, #fffdf3) 0%,
+    #fffaf0 74%
+  );
+  box-shadow:
+    inset 0 3px #ffffff95,
+    0 3px #e6b38d,
+    0 6px #b4643514;
+}
+.skinCard strong {
+  min-height: 1.15em;
+  line-height: 1.1;
+  max-width: 100%;
+}
+.skinCard.wearing {
+  background: linear-gradient(#c6eeda, #f5fff6);
+  border-color: #499472;
+}
+.skinCard.wearing span {
+  background: #27775d;
+  color: #fff;
+}
+.skinCard i {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  background: #fffaf0;
+  border: 2px solid #c69b81;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font: 700 15px/1 system-ui;
+  z-index: 1;
+}
+.closet .skinCard {
+  padding-top: 27px;
+}
+.skinCard.wearing i {
+  background: #28745c;
+  border-color: #1a614b;
+  color: white;
+}
+.cats {
+  gap: clamp(9px, 1.6vw, 16px);
+  row-gap: clamp(13px, 2dvh, 21px);
+}
+.skinCard span {
+  padding: 5px 10px;
+  min-height: 27px;
+}
+.skinCard span:has(svg) {
+  background: #ffe19f;
+  box-shadow: 0 2px #d7944b;
+}
+.page-event:not(.inspecting),
+.shopLayout {
+  max-width: 570px;
+  margin: auto;
+}
+.page-event .gifts {
+  gap: 10px;
+}
+.gifts .skinCard strong {
+  min-height: 2.1em;
+}
+.gifts .skinCard span {
+  padding: 4px 5px;
+}
+.bakerySign {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 3px solid #865035;
+  border-radius: 24px;
+  background:
+    radial-gradient(#fff6d983 2px, transparent 2.5px) 0 0/21px 21px,
+    linear-gradient(115deg, #ffe4a6, #ffc0a2);
+  box-shadow:
+    0 4px #d28d60,
+    0 8px #b464351a;
+  aspect-ratio: 2.42;
+  container-type: inline-size;
+}
+.bakerySign::before {
+  content: '';
+  position: absolute;
+  inset: 80% 0 0;
+  background-color: #ffefe0;
+  background-image:
+    linear-gradient(#ff878649 50%, transparent 50%),
+    linear-gradient(90deg, #ff878649 50%, transparent 50%);
+  background-size: 8% 100%;
+  border-top: 3px solid #fff9eb;
+}
+.canopy {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 14%;
+  background: repeating-linear-gradient(90deg, #ff8590 0 6.25%, #fff9ea 6.25% 12.5%);
+  mask: radial-gradient(ellipse 52% 100% at 50% 0, #000 98%, transparent 100%) 0 0/6.25% 100%;
+}
+.bakerySign img {
+  position: absolute;
+  width: 58%;
+  right: -2%;
+  bottom: 0;
+  filter: drop-shadow(0 3px 0 #b3633329);
+}
+.bakerySign div {
+  position: absolute;
+  inset: 18% auto 5% 6%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+.bakerySign small {
+  font-size: 3cqw;
+  letter-spacing: 0.13em;
+  color: #a33f4a;
+}
+.bakerySign strong {
+  font-size: 7.3cqw;
+  line-height: 0.96;
+  color: #713d2d;
+  text-shadow: 0 2px #fff3d4;
+}
+.bakerySign span {
+  background: #fffaf0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 3.8cqw;
+  padding: 1cqw 2.5cqw;
+  border-radius: 30px;
+  box-shadow: 0 2px #de9165;
+}
+.bakerySign span svg {
+  width: 5cqw;
+  height: 5cqw;
+}
+.bakerySign > svg {
+  position: absolute;
+  width: 6%;
+  height: 16%;
+  left: 44%;
+  top: 31%;
+}
+.bakerySign > svg:nth-of-type(2) {
+  left: 93%;
+  top: 58%;
+  width: 4%;
+}
+.bakerySign > svg:nth-of-type(3) {
+  left: 87%;
+  top: 18%;
+  transform: rotate(22deg);
+}
+.sweets h3 {
+  margin: 23px 0 13px;
+  font-size: clamp(19px, 4.6vw, 23px);
+}
+@media (max-width: 565px) {
+  .shelf button svg {
+    display: none;
+  }
+  .shelf button {
+    padding: 6px 9px;
+  }
+  .shelf span {
+    padding: 6px 8px;
+  }
+  .shelf span svg {
+    width: 20px;
+    height: 20px;
+  }
+  .skinCard strong {
+    font-size: clamp(13px, 3.55vw, 16px);
+  }
+  .page-event .gifts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+  .gifts .skinCard {
+    padding: 9px 3px;
+  }
+  .gifts .skinCard strong {
+    min-height: 1.1em;
+  }
+  .gifts .skinCard > svg {
+    width: 65%;
+    max-width: 91px;
+  }
+  .cats:not(.gifts) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 365px) {
+  .shelf button {
+    font-size: 13px;
+    padding: 6px 5px;
+  }
+  .shelf span {
+    max-width: 32%;
+    padding: 6px;
+    font-size: 12px;
+  }
+  .cats:not(.gifts) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 620px) {
+  .closet {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 880px) {
+  .closet {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  .shopLayout,
+  .page-event:not(.inspecting) {
+    max-width: none;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 0 28px;
+    align-items: start;
+  }
+  .sweets h3 {
+    margin-top: 0;
+  }
+  .bakerySign {
+    margin-top: 42px;
+    aspect-ratio: 1.25;
+  }
+  .bakerySign img {
+    width: 74%;
+    right: -3%;
+  }
+  .bakerySign::before {
+    inset: 87% 0 0;
+  }
+  .bakerySign div {
+    inset: 14% auto auto 7%;
+    gap: 8px;
+  }
+  .bakerySign strong {
+    font-size: 7.6cqw;
+  }
+  .bakerySign span {
+    font-size: 3.3cqw;
+  }
+  .canopy {
+    height: 8%;
+  }
+  .bakerySign > svg {
+    left: 58%;
+    top: 11%;
+  }
+  .page-event .scene {
+    grid-row: 1/4;
+    align-self: center;
+  }
+  .page-event .treeTalk {
+    margin-top: 0;
+  }
+  .page-event .gifts {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  .gifts .skinCard strong {
+    min-height: 1.1em;
+  }
+  .gifts .skinCard {
+    padding: 9px;
+  }
+  .gifts .skinCard > svg {
+    max-width: 90px;
+  }
+}
+@media (max-height: 500px) {
+  .boutique #content::before {
+    height: calc(61px + var(--safe-t));
+  }
+  .boutique h2 {
+    position: absolute;
+    clip-path: inset(100%);
+    height: 1px;
+  }
+  .shelf {
+    height: 63px;
+    padding-right: calc(var(--pad) + 52px);
+    align-items: center;
+  }
+  .mixFooter {
+    padding: 5px 0 8px;
+  }
+}

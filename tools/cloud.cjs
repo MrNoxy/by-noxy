@@ -30,17 +30,30 @@ function connect(config, configure) {
   return {
     observe: (fn) => onAuthStateChanged(auth, fn),
     current: () => auth.currentUser,
-    async register(email, password, name) {
+    async register(email, password, name, created) {
       const cred = await createUserWithEmailAndPassword(auth, email, password);
+      await created?.(cred.user.uid);
       await updateProfile(cred.user, { displayName: name });
       return cred.user;
     },
-    login: async (email, password) => (await signInWithEmailAndPassword(auth, email, password)).user,
+    login: async (email, password) =>
+      (await signInWithEmailAndPassword(auth, email, password)).user,
     logout: () => signOut(auth),
     reset: (email) => sendPasswordResetEmail(auth, email),
     rename: async (name) => updateProfile(auth.currentUser, { displayName: name }),
     online: (fn) => onValue(ref(db, '.info/connected'), (s) => fn(s.val() === true)),
     watch: (uid, fn, err) => onValue(profile(uid), (s) => fn(s.val()), err),
+    watchBakery: (uid, fn, err) =>
+      onValue(ref(db, 'purrfectV2/bakeries/' + uid), (s) => fn(s.val()), err),
+    clock: (fn) => onValue(ref(db, '.info/serverTimeOffset'), (s) => fn(s.val() || 0)),
+    async transact(uid, update) {
+      if (auth.currentUser?.uid !== uid) throw Error('Account changed');
+      return runTransaction(
+        ref(db, 'purrfectV2/bakeries/' + uid),
+        (old) => (auth.currentUser?.uid === uid ? update(old) : undefined),
+        { applyLocally: false },
+      );
+    },
     async record(uid, name, score) {
       if (uid !== auth.currentUser?.uid) throw new Error('Account changed');
       if (!score) score = (await get(profile(uid))).val()?.score || 0;

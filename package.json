@@ -1,9 +1,9 @@
 {
   "name": "purrfect-blocks",
-  "version": "2.2.0",
+  "version": "3.1.0",
   "private": true,
   "scripts": {
-    "test": "node test.cjs",
+    "test": "node test.cjs && node tools/economy.test.cjs && node tools/progress.test.cjs",
     "bundle": "esbuild tools/cloud.cjs --bundle --platform=browser --minify --legal-comments=inline --global-name=PBCloud --outfile=cloud.js",
     "test:firebase": "firebase emulators:exec --project demo-purrfect --only auth,database \"node tools/cloud.test.cjs\""
   },

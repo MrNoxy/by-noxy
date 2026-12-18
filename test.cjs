@@ -99,6 +99,30 @@ function test() {
     assert.equal(result.count, n);
     assert.equal(result.points, 10 * n + 100 * n * n);
   }
+  // A full first row over a checkerboard leaves no room for a large
+  // square. Test both a blocked leftover and a completely exhausted tray.
+  for (const rotate of [false, true]) {
+    const cells = range(64)
+      .filter((i) => i > 0 && (i < 8 || (i + (i >> 3)) % 2 === 1))
+      .map((i) => (rotate ? (i % 8) * 8 + (i >> 3) : i));
+    for (const exhausted of [true, false]) {
+      for (const colors of [[4], [9, 10], [3, 4, 8]]) {
+        const run = testBoard(cells);
+        if (exhausted) run.tray[2] = null;
+        run.used = true;
+        const result = play(run, 0, 0, 0, colors);
+        assert.equal(result.count, 1);
+        assert(result.refill && !run.over && hasMove(run) && run.used);
+        assert(run.tray.every((p) => p && colors.includes(p.skin)));
+      }
+    }
+    const playable = testBoard(cells);
+    playable.tray[2].id = 'single';
+    assert(!play(playable, 0, 0, 0).refill);
+    assert(!playable.used && !playable.over);
+    assert.equal(playable.tray[2].id, 'single');
+  }
+  console.log('PASS last-piece and blocked-leftover clears, playable leftovers, short palettes.');
   let fragments = 0;
   for (const s of SHAPES) {
     const cells = at(s.id, 0, 0);

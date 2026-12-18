@@ -41,7 +41,24 @@ const byId = Object.fromEntries(SHAPES.map((s) => [s.id, s]));
 
 // A live piece owns a set of absolute indices. Always split by edge connectivity,
 // never by display orientation. Adjacent cats retain independent identities.
-const skins = ['Tabby', 'Strawberry', 'Pancake', 'Matcha', 'Blueberry', 'Cinnamon'];
+const skins = [
+  'Tabby',
+  'Strawberry',
+  'Pancake',
+  'Matcha',
+  'Blueberry',
+  'Cinnamon',
+  'Ginger Snap',
+  'Holly Berry',
+  'Frost Queen',
+  'Santa Paws',
+  'Peppermint',
+  'Hot Cocoa',
+  'Moonbeam',
+  'Honey Bee',
+  'Sakura',
+  'Snowberry',
+];
 function groups(squares) {
   const left = new Set(squares),
     result = [];
@@ -98,6 +115,9 @@ function options(g) {
   return g.tray.map((p) => (p ? legal(board, p.id) : []));
 }
 const pick = (a) => a[Math.floor(Math.random() * a.length)];
+function hasMove(g) {
+  return options(g).some((a) => a.length > 0);
+}
 function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) {
     let j = Math.floor(Math.random() * (i + 1));
@@ -170,7 +190,7 @@ function deal(g, theme = -1) {
     rescue = g.rescue > 0,
     opening = (g.deals || 0) < 5;
   const history = g.recent || [],
-    colors = shuffle(range(skins.length)),
+    colors = shuffle(Array.isArray(theme) ? theme.slice() : range(6)),
     route = [],
     tray = [];
   const visible = new Map(SHAPES.map((s) => [s.id, inspectFits(start, s)]));
@@ -238,13 +258,21 @@ function deal(g, theme = -1) {
     if (!choice) throw Error('No empty cell on a resolved board');
     if (choice.now?.count) offered++;
     mask = choice.out.board;
-    const piece = { id: choice.id, skin: theme >= 0 ? theme : colors[slot] };
+    const piece = {
+      id: choice.id,
+      skin: typeof theme === 'number' && theme >= 0 ? theme : colors[slot % colors.length],
+    };
     tray.push(piece);
     route.push({ piece, x: choice.m.x, y: choice.m.y });
   }
   g.recent = history.concat(tray.map((p) => p.id)).slice(-12);
   g.deals = (g.deals || 0) + 1;
   g.tray = shuffle(tray);
+  // Defensive fallback if a future dealer ever returns a blocked tray.
+  if (!hasMove(g)) {
+    const fit = SHAPES.filter((s) => legal(start, s.id).length);
+    if (fit.length) g.tray[0].id = pick(fit).id;
+  }
   if (rescue) g.rescue--;
   return route.map((m) => ({ index: g.tray.indexOf(m.piece), x: m.x, y: m.y }));
 }
@@ -339,7 +367,15 @@ function play(g, index, x, y, theme = -1) {
     return groups(kept).map((cells, j) => {
       const uid = g.next++;
       born.push(uid);
-      return { uid, cells, skin: theme >= 0 ? theme : (o.skin + 1 + j) % skins.length };
+      const palette = Array.isArray(theme) ? theme : range(6);
+      return {
+        uid,
+        cells,
+        skin:
+          typeof theme === 'number' && theme >= 0
+            ? theme
+            : palette[(palette.indexOf(o.skin) + 1 + j) % palette.length],
+      };
     });
   });
   g.tray[index] = null;
@@ -360,9 +396,11 @@ function play(g, index, x, y, theme = -1) {
       g.power -= 5;
     }
   }
-  const refill = g.tray.every((p) => !p);
+  // Only test against the resolved board. A clear can leave an unusable
+  // leftover shape even when a whole row is free. Replace that tray for free.
+  const refill = g.tray.every((p) => !p) || (count > 0 && !hasMove(g));
   if (refill) deal(g, theme);
-  g.over = options(g).every((a) => a.length === 0);
+  g.over = !hasMove(g);
   return { m, before, born, changed, count, cut, points, all, refill, piece, mult };
 }
 function revive(g, theme = -1) {

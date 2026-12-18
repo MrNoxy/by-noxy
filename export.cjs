@@ -14,14 +14,24 @@ const css = load('style.css')
 const html = load('index.html')
   .toString()
   .replace(/<link[^>]+(?:icon|manifest)[^>]*>/g, '')
-  .replace('<link rel="stylesheet" href="style.css?v=22">', () => '<style>' + css + '</style>')
+  .replace('<link rel="stylesheet" href="style.css?v=31">', () => '<style>' + css + '</style>')
   .replaceAll('chef.png', () => asUri('chef.png', 'image/png'))
-  .replace(/<script src="(?:cloud|config)\.js"><\/script>/g, '')
+  .replace(/<script src="(?:cloud|config)\.js(?:\?v=31)?"><\/script>/g, '')
+  .replace(/<script src="([^"]+)"><\/script>/g, (_, name) => {
+    const file = name.split('?')[0];
+    let js = load(file).toString();
+    if (file === 'gifts.js') {
+      js = js
+        .replace("'santa.png'", 'winterImage')
+        .replace('src="santa.png"', 'src="${winterImage}"');
+      js = "const winterImage='" + asUri('santa.png', 'image/png') + "';\n" + js;
+    }
+    return '<script>' + js + '</script>';
+  })
   .replace(
-    /<script src="([^"]+)"><\/script>/g,
-    (_, name) => '<script>' + load(name.split('?')[0]).toString() + '</script>',
-  )
-  .replace('</body>', () => '<template id="font-license">' + load('OFL.txt') + '</template></body>');
+    '</body>',
+    () => '<template id="font-license">' + load('OFL.txt') + '</template></body>',
+  );
 fs.writeFileSync(dest + 'Purrfect-Blocks.html', html);
 const ctx = {};
 vm.runInNewContext(

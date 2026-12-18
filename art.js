@@ -6,6 +6,16 @@ const flavors = [
   ['#a4dec0', '#5ba98c', '#74be9f', '#e8ffca'],
   ['#c5b0ee', '#9075c5', '#a58ad6', '#f3e9ff'],
   ['#ffcf97', '#be7239', '#ee9e61', '#fffbec'],
+  ['#efad6e', '#bf6a38', '#d78549', '#fff1d2'],
+  ['#9ce4ae', '#39946a', '#62b382', '#fffada'],
+  ['#9be5fb', '#499cc9', '#6fb8dc', '#fff'],
+  ['#c5b5aa', '#836c65', '#a48f81', '#fff0e2'],
+  ['#ffb9b9', '#e1425a', '#f48792', '#fff'],
+  ['#cf997f', '#82543d', '#ad735c', '#ffe8d9'],
+  ['#b2a1ec', '#7158ae', '#9783d6', '#fff6b8'],
+  ['#ffdb68', '#925126', '#ebad32', '#fffba0'],
+  ['#ffd0e4', '#dc729f', '#f3a5c6', '#ffe9f2'],
+  ['#aff2e9', '#51a7a5', '#7fd6d5', '#fff'],
 ];
 const ink = '#563323';
 let serial = 0;
@@ -108,6 +118,55 @@ function face(mood, food) {
     '" stroke-width="3.9"/></g>'
   );
 }
+// Tiny hand-drawn accessories and repeated motifs are sized in cell units.
+// The same paths also work after a cut leaves only one square.
+function couture(skin, cx, big, w, h) {
+  const holly =
+    '<path d="M1 0Q-4 -14 -18 -11L-15 -4L-23 1Q-9 10 1 0M0 0Q4 -14 18 -11L15 -4L23 1Q9 10 0 0" fill="#61bd78"/><g fill="#f3515b"><circle cx="-5" cy="0" r="6"/><circle cx="5" r="6"/><circle cy="7" r="6"/></g>';
+  const flake =
+    '<path d="M0 -14V14M-12 -7L12 7M-12 7L12 -7M-5 -11L0 -7L5 -11M-5 11L0 7L5 11" fill="none" stroke="#fff" stroke-width="4"/>';
+  const star =
+    '<path d="M0 -16L5 -6L16 -4L8 4L10 15L0 10L-10 15L-8 4L-16 -4L-5 -6Z" fill="#ffda59"/>';
+  const bow =
+    '<path d="M0 0Q-24 -22 -23 -1T0 2Q25 23 23 0T0 0" fill="#ed495d"/><circle r="7" fill="#ffb5a2"/>';
+  const blossom =
+    Array.from(
+      { length: 5 },
+      (_, i) => `<ellipse rx="7" ry="10" cy="-9" transform="rotate(${i * 72})" fill="#ff91b7"/>`,
+    ).join('') + '<circle r="5.5" fill="#ffdf54"/>';
+  const candy =
+    '<circle r="15" fill="#fffdf3"/><path stroke="#e6475b" fill="none" stroke-width="6" d="M-11 -7Q0 -13 0 0T11 7M7 -11Q13 0 0 0T-7 11"/>';
+  const hat = [
+    '<path d="M-26 5Q-16 -16 -4 -6Q6 -21 19 -5L26 5" fill="#fff4e1"/><path d="M-15 2L-15 -2M0 1L0 -5M13 1L13 -2" stroke="#dc584e" stroke-width="5"/>',
+    holly,
+    '<path d="M-22 8L-26 -9L-11 -3L0 -18L11 -3L26 -9L22 8Z" fill="#fff5a2"/><path d="M-6 0L0 -9L6 0L0 7Z" fill="#5ac6f1"/>',
+    '<path d="M-22 3Q-3 -32 25 -15L34 -4Q20 -8 19 5" fill="#ed414d"/><circle cx="32" cy="-3" r="7" fill="#fff"/><rect x="-25" y="-2" width="49" height="12" rx="6" fill="#fff6ef"/>',
+    bow,
+    '<path d="M-20 1Q-20 -11 -6 -10Q0 -25 10 -12Q28 -7 20 5H-17Q-24 4 -20 1" fill="#fff9ea"/><circle cx="3" cy="-12" r="6" fill="#f45361"/>',
+    '<path d="M8 -16A18 18 0 1 0 18 8Q-4 9 8 -16" fill="#ffe38a"/><path d="M13 -11V0M8 -6H18" stroke="#fff7cd"/>',
+    '<ellipse cx="-11" cy="-5" rx="10" ry="9" fill="#e1fbff"/><ellipse cx="11" cy="-5" rx="10" ry="9" fill="#e1fbff"/><ellipse cy="4" rx="14" ry="9" fill="#ffcf39"/><path d="M-4 -4V12M4 -4V12" stroke-width="5"/>',
+    blossom,
+    '<path d="M-25 2Q-22 -19 0 -16Q22 -18 25 2" fill="#ff7491"/><circle cy="-16" r="6" fill="#fff"/><rect x="-27" y="-2" width="54" height="12" rx="6" fill="#fff2db"/><path d="M-11 0V7M-2 0V7M7 0V7" stroke="#ed748c"/>',
+  ][skin - 6];
+  const motif = [
+    '<path d="M-22 0Q-15 -14 -8 0T6 0T20 0" stroke="#fff8dc" fill="none" stroke-width="6"/><circle cy="14" r="5" fill="#da4255"/>',
+    '<path d="M-21 -10Q0 3 21 -10" fill="none"/><circle cy="7" r="11" fill="#fee778"/><path d="M-5 3L-2 1" stroke="#fff"/>',
+    flake,
+    star,
+    candy,
+    '<rect x="-16" y="-7" width="17" height="19" rx="5" fill="#fff5d8" transform="rotate(19)"/><rect x="1" y="-14" width="16" height="19" rx="4" fill="white" transform="rotate(-13)"/>',
+    star,
+    '<path d="M-18 -9Q0 0 18 -9M-18 6Q0 15 18 6" stroke-width="9"/>',
+    blossom,
+    flake,
+  ][skin - 6];
+  const scale = big ? Math.min(1.7, w * 0.66, h * 0.66) : 1;
+  return {
+    hat: `<g transform="translate(${cx} ${big ? Math.ceil(scale * 25) : skin === 9 || skin === 15 || skin === 11 ? 25 : 21}) scale(${scale})" stroke="${ink}" stroke-width="3.5">${hat}</g>`,
+    motif: `<g stroke="${ink}" stroke-width="3.1">${motif}</g>`,
+  };
+}
+
 function sprite(cells, skin, mood = 0) {
   const { w, h, xy } = bounds(cells),
     W = w * 100,
@@ -123,6 +182,7 @@ function sprite(cells, skin, mood = 0) {
     cy = big ? (food ? (h === 2 ? H * 0.685 : H * 0.51) : H * 0.42) : food ? 63 : 53;
   const d = shell(xy, cx, !food),
     stroke = 'stroke="' + ink + '" stroke-width="5.6"';
+  const outfit = skin >= 6 ? couture(skin, cx, big, w, h) : null;
   let garnish = '',
     top = '',
     feet = '';
@@ -209,7 +269,18 @@ function sprite(cells, skin, mood = 0) {
         '" stroke-width="13"/>';
     }
     if ((!head || big) && !(big && Math.abs(Y + 50 - cy) < 55 && Math.abs(X + 50 - cx) < 70)) {
-      if (skin === 1 || skin === 4 || skin === 3) {
+      if (outfit) {
+        garnish +=
+          '<g transform="translate(' +
+          (X + 48) +
+          ' ' +
+          (Y + 54) +
+          ') rotate(' +
+          ((x + y) % 2 ? 10 : -10) +
+          ')">' +
+          outfit.motif +
+          '</g>';
+      } else if (skin === 1 || skin === 4 || skin === 3) {
         garnish +=
           '<g transform="translate(' +
           (X + 46) +
@@ -265,7 +336,7 @@ function sprite(cells, skin, mood = 0) {
         '<path transform="translate(' +
         cx +
         ' 0) scale(' +
-        s +
+        (outfit && big ? s * 1.72 : s) +
         ' 1)" d="M13 21 L23 6 Q27 0 31 8 L38 28" fill="' +
         base +
         '" ' +
@@ -303,6 +374,36 @@ function sprite(cells, skin, mood = 0) {
     }
   }
   const scale = big ? Math.min(w, h) * (food ? 0.76 : 0.84) : wide ? 1.09 : 0.93;
+  if (outfit) {
+    top += outfit.hat;
+    const accent = [
+      '#fff8df',
+      '#dc444f',
+      '#75a0ee',
+      '#d93144',
+      '#fff7ed',
+      '#fff0de',
+      '#ffe193',
+      '#83502c',
+      '#f8719c',
+      '#fa6786',
+    ][skin - 6];
+    const scarfY = cy + scale * 21;
+    garnish +=
+      '<g transform="translate(' +
+      cx +
+      ' ' +
+      scarfY +
+      ') scale(' +
+      scale +
+      ')"><path d="M-25 0Q0 6 25 0" fill="none" stroke="' +
+      ink +
+      '" stroke-width="12"/><path d="M-25 0Q0 6 25 0" fill="none" stroke="' +
+      accent +
+      '" stroke-width="7"/><circle cy="4" r="5" fill="#ffdd61" stroke="' +
+      ink +
+      '" stroke-width="2.4"/></g>';
+  }
   const faceArt =
     '<g class="expression" transform="translate(' +
     cx +

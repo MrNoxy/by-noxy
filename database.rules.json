@@ -4,7 +4,9 @@
     ".write": false,
     "purrfectV2": {
       "scores": {
-        ".indexOn": ["score"],
+        ".indexOn": [
+          "score"
+        ],
         ".read": "auth != null && query.orderByChild == 'score' && query.limitToLast != null && query.limitToLast <= 50",
         "$uid": {
           ".read": "auth != null && auth.uid == $uid",
@@ -16,7 +18,58 @@
           "name": {
             ".validate": "newData.isString() && newData.val().matches(/^[A-Za-z0-9_]{3,16}$/)"
           },
-          "$other": { ".validate": false }
+          "$other": {
+            ".validate": false
+          }
+        }
+      },
+      "bakeries": {
+        "$uid": {
+          ".read": "auth != null && auth.uid == $uid",
+          ".write": "auth != null && auth.uid == $uid && newData.exists()",
+          ".validate": "newData.hasChildren(['lines','winter','wear','b10','b11','b12','b13','b14','b15']) && (newData.child('lines').val() - (data.exists() ? data.child('lines').val() : 0)) >= 0 && (newData.child('lines').val() - (data.exists() ? data.child('lines').val() : 0)) <= 6 && ((newData.child('winter').val() - (data.exists() ? data.child('winter').val() : 0)) == 0 || (now >= 1797544800000 && now < 1799272800000 && (newData.child('winter').val() - (data.exists() ? data.child('winter').val() : 0)) == (newData.child('lines').val() - (data.exists() ? data.child('lines').val() : 0)))) && 20 + 5 * newData.child('lines').val() >= newData.child('b10').val() * 35 + newData.child('b11').val() * 50 + newData.child('b12').val() * 65 + newData.child('b13').val() * 90 + newData.child('b14').val() * 110 + newData.child('b15').val() * 140 && ((newData.child('lines').val() - (data.exists() ? data.child('lines').val() : 0)) == 0 || (newData.child('device').isString() && newData.child('paid').child(newData.child('device').val()).val() == (newData.child('lines').val() - (data.exists() ? data.child('lines').val() : 0)) + (data.child('paid').child(newData.child('device').val()).exists() ? data.child('paid').child(newData.child('device').val()).val() : 0))) && (!data.child('paid').exists() || newData.child('paid').exists()) && (!newData.child('mix').exists() || newData.child('wear').val() == -1)",
+          "lines": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "winter": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 100000000"
+          },
+          "wear": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= -1 && (newData.val() <= 5 || (newData.val() == 6 && newData.parent().child('winter').val() >= 3) || (newData.val() == 7 && newData.parent().child('winter').val() >= 9) || (newData.val() == 8 && newData.parent().child('winter').val() >= 18) || (newData.val() == 9 && newData.parent().child('winter').val() >= 30) || (newData.val() == 10 && newData.parent().child('b10').val() == 1) || (newData.val() == 11 && newData.parent().child('b11').val() == 1) || (newData.val() == 12 && newData.parent().child('b12').val() == 1) || (newData.val() == 13 && newData.parent().child('b13').val() == 1) || (newData.val() == 14 && newData.parent().child('b14').val() == 1) || (newData.val() == 15 && newData.parent().child('b15').val() == 1))"
+          },
+          "mix": {
+            ".validate": "newData.parent().child('wear').val() == -1 && newData.isString() && newData.val().matches(/^[01]{16}$/) && newData.val().contains('1') && (!newData.val().matches(/^[01]{6}1[01]*$/) || newData.parent().child('winter').val() >= 3) && (!newData.val().matches(/^[01]{7}1[01]*$/) || newData.parent().child('winter').val() >= 9) && (!newData.val().matches(/^[01]{8}1[01]*$/) || newData.parent().child('winter').val() >= 18) && (!newData.val().matches(/^[01]{9}1[01]*$/) || newData.parent().child('winter').val() >= 30) && (!newData.val().matches(/^[01]{10}1[01]*$/) || newData.parent().child('b10').val() == 1) && (!newData.val().matches(/^[01]{11}1[01]*$/) || newData.parent().child('b11').val() == 1) && (!newData.val().matches(/^[01]{12}1[01]*$/) || newData.parent().child('b12').val() == 1) && (!newData.val().matches(/^[01]{13}1[01]*$/) || newData.parent().child('b13').val() == 1) && (!newData.val().matches(/^[01]{14}1[01]*$/) || newData.parent().child('b14').val() == 1) && (!newData.val().matches(/^[01]{15}1[01]*$/) || newData.parent().child('b15').val() == 1)"
+          },
+          "device": {
+            ".validate": "newData.isString() && newData.val().matches(/^[a-f0-9]{24}$/)"
+          },
+          "paid": {
+            ".validate": "newData.hasChildren()",
+            "$device": {
+              ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 100000000 && (newData.val() == data.val() || ($device == newData.parent().parent().child('device').val() && newData.parent().parent().child('lines').val() > (data.parent().parent().exists() ? data.parent().parent().child('lines').val() : 0)))"
+            }
+          },
+          "b10": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 1 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "b11": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 1 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "b12": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 1 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "b13": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 1 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "b14": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 1 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "b15": {
+            ".validate": "newData.isNumber() && newData.val() % 1 == 0 && newData.val() >= 0 && newData.val() <= 1 && (!data.exists() || newData.val() >= data.val())"
+          },
+          "$other": {
+            ".validate": false
+          }
         }
       }
     }

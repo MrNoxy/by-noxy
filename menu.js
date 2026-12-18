@@ -49,7 +49,7 @@ $('play').onclick = () => {
 };
 $('menuHelp').onclick = () => $('help').click();
 $('menuSettings').onclick = settings;
-$('menuCats').onclick = gallery;
+setupBoutique();
 function stopRanking() {
   rankingStop?.();
   rankingStop = null;
@@ -82,7 +82,7 @@ function cloudStatus() {
         ? 'Connecting to the leaderboard…'
         : lastCloud < best
           ? 'Saving your best score…'
-          : 'Your best score is up to date.');
+          : 'Best score synced.');
 }
 function queueScore(delay = 680) {
   clearTimeout(scoreTimer);
@@ -110,7 +110,8 @@ function changeUser(current) {
   const key = current?.uid || 'guest';
   const changed = profileKey !== key;
   if (changed) {
-    save();
+    // Moves are saved at commit. Never replay a stale guest tab on auth change.
+    stopBakery();
     watchStop?.();
     onlineStop?.();
     stopRanking();
@@ -123,6 +124,7 @@ function changeUser(current) {
     render();
   }
   user = current;
+  if (changed) startBakery();
   $('who').textContent = current ? nickname() : 'Sign in';
   if (changed && inGame) home();
   if (changed && modal.open && !signing) dismiss();
@@ -132,6 +134,7 @@ function changeUser(current) {
     onlineStop = service.online((active) => {
       if (user?.uid !== uid) return;
       connected = active;
+      bakeryOnline(active);
       cloudStatus();
       if (active) queueScore(50);
     });
@@ -161,10 +164,7 @@ function changeUser(current) {
 }
 function account() {
   if (!service) {
-    box(
-      'Accounts',
-      '<p>Open the hosted game over HTTPS to sign in or join the leaderboard. Guest play works offline.</p>',
-    );
+    box('Accounts', '<p>Sign in on the hosted game.</p>');
     return;
   }
   if (!user) {
@@ -175,7 +175,7 @@ function account() {
     'My account',
     '<p id="emailView"></p><form id="renameForm" class="auth"><label>Leaderboard name<input id="rename" maxlength="16" minlength="3" pattern="[A-Za-z0-9_]{3,16}" required></label><p class="fine">3–16 letters, numbers or underscores.</p>' +
       btn('saveName', 'Save name') +
-      '</form><p id="sync" class="fine" role="status"></p><p class="fine">Best scores sync between devices. The board and undo are saved on this browser.</p>' +
+      '</form><p id="sync" class="fine" role="status"></p><p class="fine">Your board stays on this device.</p>' +
       btn('logout', 'Sign out', true),
   );
   $('emailView').textContent = user.email;
@@ -190,6 +190,7 @@ function account() {
     try {
       await service.rename(name);
       changeUser(service.current());
+      if (profileKey !== uid) return;
       await service.record(uid, name, best);
       if ($('sync')) $('sync').textContent = 'Name saved.';
     } catch {
@@ -232,7 +233,9 @@ function authForm(mode = 'login', initial = '') {
       '<p class="fine" id="authNote" role="status">' +
       (reset
         ? 'Enter your email for a password reset link.'
-        : 'Signed-in players can see your nickname and best score. Guest runs stay separate.') +
+        : create
+          ? 'Your guest run and best score will move to this account.'
+          : 'Your guest run stays separate.') +
       '</p>' +
       btn('authSubmit', reset ? 'Send reset link' : title) +
       '</form>' +
@@ -249,6 +252,18 @@ function authForm(mode = 'login', initial = '') {
     if (signing) return;
     const email = $('email').value.trim(),
       password = $('password')?.value;
+    const guestTicket =
+      create && profileKey === 'guest' && (best || game.score || undo || game.pieces.length)
+        ? ledger.device
+        : null;
+    if (
+      guestTicket &&
+      (read('v3-guest')?.ledger?.device !== guestTicket ||
+        !Progress.save(read, write, 'guest', { game, best, undo, ledger, imported: false }))
+    ) {
+      note.textContent = 'Guest save unavailable. Check storage and reload.';
+      return;
+    }
     signing = true;
     modal.querySelectorAll('button').forEach((b) => (b.disabled = true));
     note.textContent = 'One moment…';
@@ -258,13 +273,19 @@ function authForm(mode = 'login', initial = '') {
         note.textContent = 'If a matching account exists, check your inbox for the reset link.';
         return;
       }
-      const current = await (create
-        ? service.register(email, password, $('nickname').value)
+      await (create
+        ? service.register(email, password, $('nickname').value, async (uid) => {
+            if (!guestTicket) return;
+            const take = () => Progress.claim(read, write, uid, guestTicket);
+            if (navigator.locks) await navigator.locks.request('pb2-claim', take);
+            else take();
+          })
         : service.login(email, password));
-      changeUser(current);
+      changeUser(service.current());
       dismiss();
       sound('deal');
-      if (!validName(current.displayName)) account();
+      if (!validName(user?.displayName)) account();
+      else resumeBoutique();
     } catch (e) {
       if (service.current() && !reset) {
         changeUser(service.current());
@@ -272,7 +293,9 @@ function authForm(mode = 'login', initial = '') {
       } else note.textContent = authError(e);
     } finally {
       signing = false;
-      modal.querySelectorAll('button').forEach((b) => (b.disabled = false));
+      if (service.current()?.uid !== user?.uid) changeUser(service.current());
+      if (form.isConnected) modal.querySelectorAll('button').forEach((b) => (b.disabled = false));
+      $('close').disabled = false;
     }
   };
 }
@@ -281,7 +304,7 @@ function leaderboard() {
   if (!user) {
     box(
       'Leaderboard',
-      '<p>Sign in to see the top 50 bakers and save your personal best.</p>' +
+      '<p>Sign in to see the leaderboard.</p>' +
         btn('join', 'Sign in') +
         btn('later', 'Back to menu', true),
     );
@@ -306,9 +329,7 @@ function leaderboard() {
       clearTimeout(rankingTimer);
       list.replaceChildren();
       my.textContent = fmt(best);
-      status.textContent = rows.length
-        ? 'Top 50  •  All-time best scores'
-        : 'No scores yet. Play a round to get on the board!';
+      status.textContent = rows.length ? 'All-time top 50' : 'No scores yet.';
       let rank = 0;
       rows.forEach((row, i) => {
         if (!i || row.score !== rows[i - 1].score) rank = i + 1;
@@ -338,7 +359,9 @@ modal.addEventListener('cancel', (e) => {
 if (location.protocol !== 'file:') {
   try {
     service = PBCloud.connect(firebaseConfig);
-    service.observe(changeUser);
+    service.observe((current) => {
+      if (!signing) changeUser(current);
+    });
   } catch {
     service = null;
   }

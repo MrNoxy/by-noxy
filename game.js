@@ -14,7 +14,10 @@ function read(key) {
 function write(key, v) {
   try {
     localStorage.setItem('pb2-' + key, JSON.stringify(v));
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 let pref = {
   sound: true,
@@ -34,14 +37,20 @@ if (!pref.musicV22) {
   pref.musicV22 = true;
 }
 let profileKey = 'guest',
+  imported = false,
   inGame = false,
   game,
   best,
   undo;
 function restore(key) {
   profileKey = key;
+  Progress.finish(read, write);
   let data = read('v3-' + key);
-  // Local guest scores changed by exactly 10x. Don't import an old guest run into an account.
+  const pending = read('v3-guest')?.claim;
+  if (!data?.imported && key !== 'guest' && pending?.uid === key)
+    data = { ...pending.run, imported: true };
+  imported = !!data?.imported;
+  // Only convert a pre-v3 save if this browser never created a v3 guest slot.
   if (!data && key === 'guest' && read('board')) {
     const old = read('board');
     old.score *= 10;
@@ -56,7 +65,8 @@ function restore(key) {
       undo: before ? JSON.stringify(before) : null,
     };
   }
-  game = data?.game || fresh(false, pref.theme);
+  loadLedger(data?.ledger);
+  game = data?.game || fresh(false);
   best = data?.best || 0;
   undo = data?.undo || null;
 }
@@ -72,7 +82,7 @@ let sel = -1,
 const icon = (name, cls = '') =>
   '<svg class="' + cls + '" aria-hidden="true"><use href="#' + name + '"/></svg>';
 const save = () => {
-  write('v3-' + profileKey, { game, best, undo });
+  Progress.save(read, write, profileKey, { game, best, undo, ledger, imported });
   write('settings', pref);
 };
 const moving = () => pref.motion && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -212,7 +222,7 @@ function drawCats(pieces) {
         '%;height:' +
         h * 12.5 +
         '%">' +
-        sprite(p.cells, p.skin, p.uid % 3) +
+        sprite(p.cells, dressed(p.skin), p.uid % 3) +
         '</div>'
       );
     })
@@ -226,7 +236,7 @@ function drawTray() {
         return '<button disabled class="slot" aria-label="Empty slot">' + icon('paw') + '</button>';
       const s = byId[p.id],
         u = Math.min(9.7 / s.h, 14 / s.w, 4.7);
-      const art = sprite(at(p.id, 0, 0), p.skin, 0).replace(
+      const art = sprite(at(p.id, 0, 0), dressed(p.skin), 0).replace(
         '<svg ',
         '<svg style="width:calc(' +
           s.w * u +
@@ -238,7 +248,7 @@ function drawTray() {
         '<button class="slot' +
         (!moves[i].length ? ' blocked' : '') +
         '" aria-label="' +
-        skins[p.skin] +
+        skins[dressed(p.skin)] +
         ' ' +
         s.name +
         '" data-i="' +
@@ -475,14 +485,17 @@ async function place(i, x, y) {
   const old = JSON.stringify(game),
     wasBest = best,
     previousScore = game.score,
-    out = play(game, i, x, y, pref.theme);
+    out = play(game, i, x, y, palette());
   if (!out) {
     sound('bad');
     say('Try an open spot');
     return;
   }
   busy = true;
-  undo = old;
+  const credited = Math.max(0, game.lines - (game.credited ?? game.lines - out.count));
+  game.credited = Math.max(game.credited || 0, game.lines);
+  undo = JSON.stringify({ ...JSON.parse(old), credited: game.credited });
+  if (credited) earnCookies(credited);
   best = Math.max(best, game.score);
   if (best > wasBest) queueScore();
   save();
@@ -602,7 +615,7 @@ function nearest(px, py, held = null) {
 function showHeld(px, py) {
   const p = game.tray[sel];
   if (float.hidden) {
-    float.innerHTML = sprite(at(p.id, 0, 0), p.skin);
+    float.innerHTML = sprite(at(p.id, 0, 0), dressed(p.skin));
     float.hidden = false;
   }
   const pos = nearest(px, py, drag);
@@ -723,8 +736,10 @@ document.addEventListener('keydown', (e) => {
 });
 function box(title, html, close = true) {
   stopRanking();
+  leaveBoutique();
   resetPointer();
   $('content').innerHTML = '<h2>' + title + '</h2>' + html;
+  modal.scrollTop = 0;
   $('close').hidden = !close;
   $('close').style.display = close ? 'grid' : 'none';
   if (!modal.open) modal.showModal();
@@ -750,7 +765,7 @@ function again(intro = false) {
   enterGame();
   undo = null;
   recorded = false;
-  game = fresh(intro, pref.theme);
+  game = fresh(intro, palette());
   $('fx').replaceChildren();
   dismiss();
   render();
@@ -787,7 +802,7 @@ $('help').onclick = () => {
       sprite([0, 8, 16, 17, 18], 4) +
       '<span>clears to</span>' +
       sprite([0, 8], 5) +
-      '</div><p>Drag a cat and release it on the green squares. On touchscreens it floats above your finger. You can also tap a cat and then tap its destination. Use all three to get a new tray.</p><p>Each square earns 10 points. Fill a row or column to clear it. A cut cat turns into smaller treats. Clear several lines at once for extra points.</p><p>Keep a combo by clearing again within three moves. Fill five hearts to double your next three scores.</p><p>Use 1, 2 or 3 to select, arrow keys to move and Enter to place. Undo takes back one move.</p>' +
+      '</div><p>Drag or tap to place a cat. Fill rows or columns to clear them.</p><p>Clear again within three moves to keep your combo. Five hearts double your next three scores.</p><p>Keyboard · 1–3 to select, arrows to move, Enter to place.</p>' +
       btn('ok', 'Got it'),
   );
   $('ok').onclick = dismiss;
@@ -829,23 +844,13 @@ function settings() {
             '</option>',
         )
         .join('') +
-      '</select></label><label>New cats<select id="theme">' +
-      ['Mixed box', ...skins]
-        .map(
-          (s, i) =>
-            '<option value="' +
-            (i - 1) +
-            '" ' +
-            (pref.theme === i - 1 ? 'selected' : '') +
-            '>' +
-            s +
-            '</option>',
-        )
-        .join('') +
       '</select></label>' +
-      btn('gallery', 'Cat collection', true) +
-      btn('new', 'New game') +
-      '<p style="text-align:center;margin:15px 0 0">Purrfect Blocks · By Noxy</p>',
+      (document.fullscreenEnabled && document.documentElement.requestFullscreen
+        ? btn('fullView', document.fullscreenElement ? 'Exit fullscreen' : 'Enter fullscreen', true)
+        : '') +
+      btn('closet', 'Inventory & shop', true) +
+      btn('gallery', 'Preview all shapes', true) +
+      btn('new', 'New game'),
   );
   for (const k of opts)
     $('opt' + k).onchange = (e) => {
@@ -865,10 +870,17 @@ function settings() {
     pref.lift = +e.target.value;
     save();
   };
-  $('theme').onchange = (e) => {
-    pref.theme = +e.target.value;
-    save();
-  };
+  if ($('fullView'))
+    $('fullView').onclick = async () => {
+      try {
+        if (document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+        dismiss();
+      } catch {
+        if ($('fullView')) $('fullView').textContent = 'Fullscreen unavailable here';
+      }
+    };
+  $('closet').onclick = () => openBoutique('bag');
   $('gallery').onclick = gallery;
   $('new').onclick = () => {
     box(
@@ -904,16 +916,14 @@ function gallery() {
 function endScreen() {
   box(
     'Out of room!',
-    '<p>No remaining piece fits on the board.</p><strong>' +
+    '<p>No moves left.</p><strong>' +
       fmt(game.score) +
       ' points</strong><p>' +
       game.lines +
       ' lines cleared • Best ' +
       fmt(best) +
       '</p>' +
-      (!game.used
-        ? btn('revive', 'Free refill') + '<p>Keep your board and score. One refill per game.</p>'
-        : '') +
+      (!game.used ? btn('revive', 'Free refill') : '') +
       (undo ? btn('retry', 'Undo last move', true) : '') +
       btn('restart', 'Play again', true) +
       btn('exitRun', 'Main menu', true),
@@ -921,7 +931,7 @@ function endScreen() {
   );
   if ($('revive'))
     $('revive').onclick = () => {
-      if (revive(game, pref.theme)) {
+      if (revive(game, palette())) {
         undo = null;
         dismiss();
         render();

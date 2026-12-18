@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-capable" content="yes">
-<title>Purrfect Blocks · By Noxy</title><link rel="icon" href="chef.png"><link rel="apple-touch-icon" href="chef.png"><link rel="manifest" href="manifest.webmanifest?v=22"><link rel="stylesheet" href="style.css?v=22"></head>
+<title>Purrfect Blocks</title><link rel="icon" href="chef.png"><link rel="apple-touch-icon" href="chef.png"><link rel="manifest" href="manifest.webmanifest?v=31"><link rel="stylesheet" href="style.css?v=31"></head>
 <body class="at-home">
 <svg style="position:absolute;width:0;height:0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
 <symbol id="heart" viewBox="0 0 32 30"><path d="M16 27C12 24 2 17 2 10C2 1 11 0 16 7C21 0 30 1 30 10C30 17 20 24 16 27Z"/><path stroke="white" opacity=".8" d="M7 10q0-3 3-3" fill="none"/></symbol>
@@ -18,10 +18,12 @@
 <symbol id="homeicon" viewBox="0 0 24 24"><path d="M2 11L12 3 22 11M5 10v11h5v-6h4v6h5V10"/></symbol>
 <symbol id="cup" viewBox="0 0 32 32"><path d="M8 6H2q0 11 9 11M24 6h6q0 11-9 11M16 19v7M9 29q0-4 7-4t7 4Z" fill="#ffb24d"/><path fill="#ffcf56" d="M7 3h18q0 17-9 17T7 3Z"/><path stroke="#fff9cd" d="M11 7l1 5"/></symbol>
 <symbol id="player" viewBox="0 0 32 32"><path fill="#d2bbb0" d="M5 13 7 3l7 6h4l7-6 2 10q8 16-11 16T5 13Z"/><path d="M9 17h1m12 0h1m-9 3q2 2 4 0M3 19h3m20 0h3"/></symbol>
+<symbol id="cookie" viewBox="0 0 40 40"><g stroke="#78442c" stroke-width="2.6"><circle cx="20" cy="20" r="17" fill="#df8741"/><circle cx="20" cy="18" r="16" fill="#ffcc70"/><path d="M9 15Q11 8 19 7" fill="none" stroke="#fff4b7"/><g fill="#85432b" stroke="none"><circle cx="20" cy="12" r="3"/><circle cx="12" cy="22" r="3"/><circle cx="28" cy="20" r="3"/><circle cx="21" cy="27" r="2.4"/></g></g></symbol>
+<symbol id="parcel" viewBox="0 0 40 40"><g stroke="#6b3b2e" stroke-width="2" fill="#ff7381"><path d="M20 14C-5 12 13 -9 20 12C28 -9 45 12 20 14" fill="#ffcc60"/><rect x="6" y="16" width="28" height="21" rx="4"/><rect x="3" y="12" width="34" height="9" rx="3"/><path fill="#ffe280" d="M16 12h8v25h-8z"/></g></symbol>
 </defs></svg>
 <div id="pattern" aria-hidden="true"></div><div class="awning" aria-hidden="true"><svg viewBox="0 0 32 32"><use href="#paw"/></svg><svg viewBox="0 0 32 32"><use href="#heart"/></svg><svg viewBox="0 0 32 32"><use href="#paw"/></svg><svg viewBox="0 0 32 32"><use href="#heart"/></svg><svg viewBox="0 0 32 32"><use href="#paw"/></svg></div>
 <section id="home" aria-label="Main menu">
- <div class="topbar"><span class="pill" id="high"><svg><use href="#crown"/></svg>Best <b id="homeBest">0</b></span>
+ <div id="snow" aria-hidden="true"></div><div class="topbar"><span class="pill" id="high"><svg><use href="#crown"/></svg>Best <b id="homeBest">0</b></span>
  <button class="pill" id="account"><svg><use href="#player"/></svg><span id="who">Sign in</span></button></div>
  <div class="menuHero"><svg class="logo" viewBox="0 0 370 142" role="img" aria-label="Purrfect Blocks">
  <defs><path id="title-arc" d="M19 90Q185 58 351 90"/></defs>
@@ -34,10 +36,11 @@
  <img class="baker" src="chef.png" alt="Chef Pusheen" draggable="false"></div>
  <div class="menuActions">
  <button class="launch" id="play"><svg viewBox="0 0 30 30"><path d="M6 5Q6 1 10 3L26 13Q29 15 26 17L10 27Q6 29 6 25Z"/></svg><span id="playText">Play</span></button>
- <button class="launch" id="ranks"><svg><use href="#cup"/></svg>Leaderboard</button>
+ <button class="launch" id="event"><svg><use href="#parcel"/></svg><span>Giving Tree<small id="seasonInfo">Christmas • 4 exclusive cats</small></span><i id="giftDot" hidden></i></button>
+ <div class="stores"><button id="bag"><svg><use href="#paw"/></svg>Inventory</button><button id="shop"><svg><use href="#cookie"/></svg>Shop</button></div>
  <div id="shortcuts">
  <button id="menuHelp" aria-label="How to play" title="How to play"><svg><use href="#question"/></svg></button>
- <button id="menuCats" aria-label="Cat collection" title="Cat collection"><svg class="beans"><use href="#paw"/></svg></button>
+ <button id="ranks" aria-label="Leaderboard" title="Leaderboard"><svg class="cup"><use href="#cup"/></svg></button>
  <button id="menuSettings" aria-label="Settings" title="Settings"><svg><use href="#gear"/></svg></button>
  </div>
  </div></section>
@@ -76,5 +79,5 @@
  <div id="guide" aria-live="polite">Drag a piece or tap to place</div>
  </section>
 </main>
-<div id="floating" hidden></div><dialog id="modal"><div id="content"></div><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></dialog>
-<script src="logic.js?v=22"></script><script src="art.js"></script><script src="cloud.js"></script><script src="config.js"></script><script src="game.js?v=22"></script><script src="menu.js"></script></body></html>
+<div id="treat" role="status" hidden></div><div id="floating" hidden></div><dialog id="modal"><div id="content"></div><button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button></dialog>
+<script src="logic.js?v=31"></script><script src="art.js?v=31"></script><script src="cloud.js?v=31"></script><script src="config.js"></script><script src="economy.js?v=31"></script><script src="gifts.js?v=31"></script><script src="progress.js?v=31"></script><script src="game.js?v=31"></script><script src="menu.js?v=31"></script></body></html>
